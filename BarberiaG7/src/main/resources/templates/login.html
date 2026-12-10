@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body class="bg-secondary-subtle">
+        <div th:replace="~{general/fragmentos :: idiomasPublico}"></div>
+        <main class="container min-vh-100 d-flex justify-content-center align-items-center">
+            <div class="card shadow-sm" style="max-width: 420px; width: 100%;">
+                <div class="card-body p-4">
+                    <h3 class="text-center fw-bold mb-4">[[#{login.titulo}]]</h3>
+                    <form method="POST" th:action="@{/login}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">[[#{login.correo}]]</label>
+                            <input type="email" id="username" name="username" class="form-control" required/>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">[[#{login.contrasena}]]</label>
+                            <input type="password" id="password" name="password" class="form-control" required/>
+                        </div>
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-light border border-dark px-4">
+                                <i class="fas fa-sign-in-alt"></i> [[#{login.boton}]]</button>
+                        </div>
+                    </form>
+                    <div th:if="${param.error != null}" class="alert alert-danger small mt-3 mb-0 text-center" role="alert">
+                        [[#{error.login}]]
+                    </div>
+                    <div th:if="${param.logout != null}" class="alert alert-info small mt-3 mb-0 text-center" role="alert">
+                        [[#{login.salida}]]
+                    </div>
+                    <p class="text-center small mt-3 mb-0">
+                        <a th:href="@{/registro/nuevo}">[[#{login.sinCuenta}]]</a>
+                    </p>
+                    <p class="text-center small mt-2 mb-0">
+                        <a th:href="@{/}">[[#{accion.regresar}]]</a>
+                    </p>
+                </div>
+            </div>
+        </main>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+    </body>
+</html>
