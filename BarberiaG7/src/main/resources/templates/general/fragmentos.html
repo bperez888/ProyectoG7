@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
 
 <head th:fragment="head">
     <meta charset="UTF-8"/>
@@ -13,14 +14,16 @@
     <script th:src="@{/webjars/popper.js/umd/popper.min.js}"></script>
     <script th:src="@{/webjars/bootstrap/js/bootstrap.min.js}"></script>
     <script th:src="@{/js/rutinas.js}"></script>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
 </head>
 
 <body>
 
-    <!-- SIDEBAR CLIENTE -->
     <aside th:fragment="sidebarCliente(opcion)" class="sidebar bg-dark d-flex flex-column align-items-center py-3 px-2">
-        <a th:href="@{/cliente/servicios}" class="text-white text-decoration-none fw-bold fs-5 mb-4"
+        <a th:href="@{/cliente/servicios}" class="text-white text-decoration-none fw-bold fs-5 mb-2"
            th:text="#{aplicacion.titulo}"></a>
+        <span class="text-white-50 small text-center mb-3" th:text="${session.nombreUsuario}"></span>
         <ul class="nav flex-column w-100">
             <li class="nav-item">
                 <a class="nav-link" th:classappend="${opcion == 'servicios'} ? 'active'" th:href="@{/cliente/servicios}">
@@ -32,18 +35,25 @@
                     <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
                     <span th:text="#{plantilla.misCitas}"></span></a>
             </li>
-            <li class="nav-item mt-4">
-                <a class="nav-link" th:href="@{/}">
-                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-                    <span th:text="#{plantilla.salir}"></span></a>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${opcion == 'historial'} ? 'active'" th:href="@{/cliente/historial}">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                    <span th:text="#{plantilla.historial}"></span></a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${opcion == 'perfil'} ? 'active'" th:href="@{/cliente/perfil}">
+                    <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+                    <span th:text="#{plantilla.perfil}"></span></a>
+            </li>
+            <li class="nav-item mt-3" th:replace="~{general/fragmentos :: idiomas('/cliente/servicios')}"></li>
+            <li class="nav-item" th:replace="~{general/fragmentos :: salir}"></li>
         </ul>
     </aside>
 
-    <!-- SIDEBAR ADMIN -->
     <aside th:fragment="sidebarAdmin(opcion)" class="sidebar bg-dark d-flex flex-column align-items-center py-3 px-2">
-        <a th:href="@{/admin/dashboard}" class="text-white text-decoration-none fw-bold fs-5 mb-4"
+        <a th:href="@{/admin/dashboard}" class="text-white text-decoration-none fw-bold fs-5 mb-2"
            th:text="#{aplicacion.titulo}"></a>
+        <span class="text-white-50 small text-center mb-3" th:text="${session.nombreUsuario}"></span>
         <ul class="nav flex-column w-100">
             <li class="nav-item">
                 <a class="nav-link" th:classappend="${opcion == 'dashboard'} ? 'active'" th:href="@{/admin/dashboard}">
@@ -75,20 +85,49 @@
                     <i class="fa-solid fa-scissors" aria-hidden="true"></i>
                     <span th:text="#{plantilla.servicios}"></span></a>
             </li>
-            <li class="nav-item mt-4">
-                <a class="nav-link" th:href="@{/}">
-                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-                    <span th:text="#{plantilla.salir}"></span></a>
-            </li>
+            <li class="nav-item mt-3" th:replace="~{general/fragmentos :: idiomas('/admin/dashboard')}"></li>
+            <li class="nav-item" th:replace="~{general/fragmentos :: salir}"></li>
         </ul>
     </aside>
 
-    <!-- FOOTER -->
+    <li th:fragment="idiomas(ruta)" class="nav-item dropend mt-3">
+        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button" aria-expanded="false">
+            <i class="fa-solid fa-language" aria-hidden="true"></i>
+            <span th:text="#{plantilla.idioma}"></span></a>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" th:href="@{${ruta}(lang=es)}">Español</a></li>
+            <li><a class="dropdown-item" th:href="@{${ruta}(lang=en)}">English</a></li>
+            <li><a class="dropdown-item" th:href="@{${ruta}(lang=fr)}">Français</a></li>
+            <li><a class="dropdown-item" th:href="@{${ruta}(lang=pt)}">Português</a></li>
+        </ul>
+    </li>
+
+    <li th:fragment="salir" class="nav-item">
+        <form method="post" th:action="@{/logout}">
+            <button class="btn nav-link w-100" type="submit">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                <span th:text="#{plantilla.salir}"></span>
+            </button>
+        </form>
+    </li>
+
+    <div th:fragment="idiomasPublico" class="position-absolute top-0 end-0 m-3 dropdown">
+        <button class="btn btn-light border border-dark btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-solid fa-language" aria-hidden="true"></i>
+            <span th:text="#{plantilla.idioma}"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{/(lang=es)}">Español</a></li>
+            <li><a class="dropdown-item" th:href="@{/(lang=en)}">English</a></li>
+            <li><a class="dropdown-item" th:href="@{/(lang=fr)}">Français</a></li>
+            <li><a class="dropdown-item" th:href="@{/(lang=pt)}">Português</a></li>
+        </ul>
+    </div>
+
     <footer th:fragment="footer" class="p-2 mt-5 bg-dark text-white">
         <p class="small text-center mb-0"><span th:text="#{plantilla.derechos}"></span> &copy;</p>
     </footer>
 
-    <!-- TOAST -->
     <section th:fragment="mostrarToast">
         <div aria-live="polite" aria-atomic="true"
              class="position-fixed top-50 start-50 translate-middle" style="z-index: 1080;">
@@ -128,8 +167,6 @@
             </div>
         </div>
     </section>
-
-    <!-- MODAL CONFIRMAR ELIMINAR -->
     <section th:fragment="confirmarEliminar(accionEliminar, nombreId)">
         <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
@@ -162,17 +199,13 @@
             </div>
         </div>
     </section>
-
-    <!-- BADGE DE ESTADO -->
-    <th:block th:fragment="estadoBadge(nombre)">
-        <span th:if="${nombre == 'Pendiente'}" class="badge text-bg-warning" th:text="${nombre}"></span>
-        <span th:if="${nombre == 'Confirmada'}" class="badge text-bg-primary" th:text="${nombre}"></span>
-        <span th:if="${nombre == 'Cancelada'}" class="badge text-bg-danger" th:text="${nombre}"></span>
-        <span th:if="${nombre == 'Completada'}" class="badge text-bg-success" th:text="${nombre}"></span>
-    </th:block>
-
-    <!-- NOMBRE DEL DÍA -->
-    <th:block th:fragment="nombreDia(dia)">
+    <span th:fragment="estadoBadge(nombre)">
+        <span th:if="${nombre == 'Pendiente'}" class="badge text-bg-warning" th:text="#{estado.pendiente}"></span>
+        <span th:if="${nombre == 'Confirmada'}" class="badge text-bg-primary" th:text="#{estado.confirmada}"></span>
+        <span th:if="${nombre == 'Cancelada'}" class="badge text-bg-danger" th:text="#{estado.cancelada}"></span>
+        <span th:if="${nombre == 'Completada'}" class="badge text-bg-success" th:text="#{estado.completada}"></span>
+    </span>
+    <span th:fragment="nombreDia(dia)">
         <span th:if="${dia == 1}" th:text="#{dia.1}"></span>
         <span th:if="${dia == 2}" th:text="#{dia.2}"></span>
         <span th:if="${dia == 3}" th:text="#{dia.3}"></span>
@@ -180,7 +213,7 @@
         <span th:if="${dia == 5}" th:text="#{dia.5}"></span>
         <span th:if="${dia == 6}" th:text="#{dia.6}"></span>
         <span th:if="${dia == 7}" th:text="#{dia.7}"></span>
-    </th:block>
+    </span>
 
 </body>
 </html>

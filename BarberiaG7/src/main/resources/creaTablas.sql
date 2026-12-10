@@ -100,13 +100,24 @@ create table cita (
   foreign key fk_cita_estado (id_estado_cita) references estado_cita(id_estado_cita))
   ENGINE = InnoDB;
 
+create table ruta (
+  id_ruta INT NOT NULL AUTO_INCREMENT,
+  ruta VARCHAR(255) NOT NULL,
+  id_rol INT NULL,
+  requiere_rol boolean NOT NULL DEFAULT TRUE,
+  CHECK ((requiere_rol = TRUE AND id_rol IS NOT NULL) OR (requiere_rol = FALSE AND id_rol IS NULL)),
+  PRIMARY KEY (id_ruta),
+  unique (ruta),
+  foreign key fk_ruta_rol (id_rol) references rol(id_rol))
+  ENGINE = InnoDB;
+
 insert into rol (nombre) values ('Cliente'), ('Administrador');
 
 insert into estado_cita (nombre) values ('Pendiente'), ('Confirmada'), ('Cancelada'), ('Completada');
 
 INSERT INTO usuario (nombre, apellidos, correo, telefono, contrasena, id_rol, activo) VALUES
-('Administrador', 'Barbería', 'administracion@barberia.com', NULL, 'cortesencillo2003', 2, true),
-('Juan', 'Pérez', 'juanperez6572@gmail.com', '6688-2211', '9942347', 1, true);
+('Administrador', 'Barbería', 'administracion@barberia.com', NULL, '$2a$10$7umrEBRB2fNbE5Nn1F5rbuBXt3cLso1p/GzH/MjHzQP921xYrFChC', 2, true),
+('Juan', 'Pérez', 'juanperez6572@gmail.com', '6688-2211', '$2a$10$Lty0nOS36PcYm7GMGdI8Oex2KU.cdW8its8z/yMqsCGTUMjLFyKmK', 1, true);
 
 INSERT INTO servicio (nombre, descripcion, precio, duracion_minutos, activo) VALUES
 ('Corte de cabello', 'Corte de cabello según el estilo solicitado por el cliente.', 5000, 30, true);
@@ -125,3 +136,23 @@ INSERT INTO horario (id_barbero, dia_semana, hora_inicio, hora_fin) VALUES
 
 INSERT INTO cita (id_cliente, id_barbero, id_servicio, fecha, hora_inicio, hora_fin, id_estado_cita) VALUES
 (2, 1, 1, '2026-10-10', '22:00', '22:30', 4);
+
+INSERT INTO ruta (ruta, id_rol) VALUES
+('/cliente/**', 1),
+('/admin/**', 2),
+('/cita/**', 2),
+('/barbero/**', 2),
+('/horario/**', 2),
+('/servicio/**', 2),
+('/usuario/**', 2);
+
+INSERT INTO ruta (ruta, requiere_rol) VALUES
+('/', false),
+('/index', false),
+('/login', false),
+('/registro/**', false),
+('/acceso_denegado', false),
+('/error', false),
+('/css/**', false),
+('/js/**', false),
+('/webjars/**', false);

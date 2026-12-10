@@ -1,14 +1,29 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <head th:replace="~{general/fragmentos :: head}"></head>
     <body class="bg-secondary-subtle">
+        <div th:replace="~{general/fragmentos :: idiomasPublico}"></div>
         <main class="container min-vh-100 d-flex flex-column justify-content-center align-items-center">
             <i class="fa-solid fa-scissors fa-3x mb-3"></i>
             <h1 class="display-4 fw-bold mb-4">[[#{aplicacion.titulo}]]</h1>
-            <div class="d-flex gap-4">
+            <div class="d-flex gap-4" sec:authorize="!isAuthenticated()">
                 <a th:href="@{/login}" class="btn btn-light border border-dark btn-lg fw-semibold px-4">[[#{index.iniciarSesion}]]</a>
                 <a th:href="@{/registro/nuevo}" class="btn btn-light border border-dark btn-lg fw-semibold px-4">[[#{index.registrarse}]]</a>
+            </div>
+            <div class="text-center" sec:authorize="isAuthenticated()">
+                <p class="fs-5 mb-3">[[#{index.bienvenido}]] [[${session.nombreUsuario}]]</p>
+                <div class="d-flex gap-4 justify-content-center">
+                    <a sec:authorize="hasRole('ROLE_Cliente')" th:href="@{/cliente/servicios}" class="btn btn-warning btn-lg fw-semibold px-4">
+                        <i class="fa-solid fa-user"></i> [[#{plantilla.panelCliente}]]</a>
+                    <a sec:authorize="hasRole('ROLE_Administrador')" th:href="@{/admin/dashboard}" class="btn btn-dark btn-lg fw-semibold px-4">
+                        <i class="fa-solid fa-user-gear"></i> [[#{plantilla.panelAdmin}]]</a>
+                    <form method="post" th:action="@{/logout}">
+                        <button type="submit" class="btn btn-light border border-dark btn-lg fw-semibold px-4">
+                            <i class="fa-solid fa-right-from-bracket"></i> [[#{plantilla.salir}]]</button>
+                    </form>
+                </div>
             </div>
         </main>
     </body>

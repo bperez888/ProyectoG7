@@ -9,16 +9,6 @@
                 <p class="text-muted small mb-1">[[#{plantilla.panelCliente}]] / [[#{plantilla.misCitas}]]</p>
                 <h3 class="mb-3">[[#{cita.misCitas}]]</h3>
 
-                <form method="get" th:action="@{/cliente/citas}" class="row g-2 align-items-end mb-4">
-                    <div class="col-md-5">
-                        <label for="correo" class="form-label small text-muted">[[#{cita.buscarCorreo}]]</label>
-                        <input type="email" id="correo" name="correo" class="form-control" th:value="${correo}" required/>
-                    </div>
-                    <div class="col-auto">
-                        <button type="submit" class="btn btn-dark"><i class="fa-solid fa-magnifying-glass"></i> [[#{accion.buscar}]]</button>
-                    </div>
-                </form>
-
                 <div th:if="${cliente != null}" class="card shadow-sm">
                     <div class="card-header"><h5 class="mb-0">[[${cliente.nombre + ' ' + cliente.apellidos}]]</h5></div>
                     <div class="card-body">
@@ -46,7 +36,6 @@
                                         <form th:if="${c.estadoCita.nombre == 'Pendiente' or c.estadoCita.nombre == 'Confirmada'}"
                                               method="post" th:action="@{/cliente/citas/cancelar}" class="d-inline">
                                             <input type="hidden" name="idCita" th:value="${c.idCita}"/>
-                                            <input type="hidden" name="correo" th:value="${cliente.correo}"/>
                                             <button type="submit" class="btn btn-outline-danger btn-sm">
                                                 <i class="fa-solid fa-ban"></i> [[#{accion.cancelar}]]</button>
                                         </form>

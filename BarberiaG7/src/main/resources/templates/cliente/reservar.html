@@ -39,10 +39,6 @@
                                         <option th:each="h : ${horas}" th:value="${h}">[[${h}]]</option>
                                     </select>
                                 </div>
-                                <div class="mb-3 text-start mx-auto" style="max-width: 360px;">
-                                    <label for="correo" class="form-label fw-semibold">[[#{cita.correoCliente}]]</label>
-                                    <input type="email" id="correo" name="correo" class="form-control" required/>
-                                </div>
                                 <button type="submit" class="btn btn-warning fw-semibold px-5">[[#{cita.confirmar}]]</button>
                             </form>
                         </div>
