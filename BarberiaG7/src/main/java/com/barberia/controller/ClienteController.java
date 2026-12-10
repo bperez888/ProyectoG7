@@ -1,12 +1,16 @@
 package com.barberia.controller;
 
+import com.barberia.domain.Usuario;
 import com.barberia.service.*;
+import jakarta.servlet.http.HttpSession;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -64,9 +68,9 @@ public class ClienteController {
     public String confirmar(@RequestParam Integer idServicio, @RequestParam Integer idBarbero,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @RequestParam(required = false) @DateTimeFormat(pattern = "HH:mm") LocalTime hora,
-            @RequestParam String correo, RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes) {
         try {
-            var cita = citaService.reservar(correo, idServicio, idBarbero, fecha, hora);
+            var cita = citaService.reservar(getCorreoUsuario(), idServicio, idBarbero, fecha, hora);
             redirectAttributes.addFlashAttribute("todoOk", messageSource.getMessage("cita.reservada", null, Locale.getDefault()));
             return "redirect:/cliente/cita/" + cita.getIdCita();
         } catch (IllegalArgumentException e) {
@@ -80,7 +84,7 @@ public class ClienteController {
     @GetMapping("/cita/{idCita}")
     public String resumen(@PathVariable("idCita") Integer idCita, Model model) {
         var citaOptional = citaService.getCita(idCita);
-        if (citaOptional.isEmpty()) {
+        if (citaOptional.isEmpty() || !citaOptional.get().getCliente().getCorreo().equals(getCorreoUsuario())) {
             return "redirect:/cliente/citas";
         }
         model.addAttribute("cita", citaOptional.get());
@@ -88,27 +92,27 @@ public class ClienteController {
     }
 
     @GetMapping("/citas")
-    public String citas(@RequestParam(value = "correo", required = false) String correo, Model model) {
-        model.addAttribute("correo", correo);
-        if (correo != null && !correo.isBlank()) {
-            var usuarioOptional = usuarioService.getUsuarioPorCorreo(correo);
-            if (usuarioOptional.isPresent()) {
-                model.addAttribute("cliente", usuarioOptional.get());
-                model.addAttribute("citas", citaService.getCitasCliente(usuarioOptional.get().getIdUsuario()));
-            } else {
-                model.addAttribute("error", messageSource.getMessage("cita.error01", null, Locale.getDefault()));
-            }
-        }
+    public String citas(Model model) {
+        Usuario cliente = usuarioService.getUsuarioPorCorreo(getCorreoUsuario()).get();
+        model.addAttribute("cliente", cliente);
+        model.addAttribute("citas", citaService.getProximasCitasCliente(cliente.getIdUsuario()));
         return "cliente/citas";
     }
 
+    @GetMapping("/historial")
+    public String historial(Model model) {
+        Usuario cliente = usuarioService.getUsuarioPorCorreo(getCorreoUsuario()).get();
+        model.addAttribute("cliente", cliente);
+        model.addAttribute("citas", citaService.getHistorialCliente(cliente.getIdUsuario()));
+        return "cliente/historial";
+    }
+
     @PostMapping("/citas/cancelar")
-    public String cancelar(@RequestParam Integer idCita, @RequestParam String correo,
-            RedirectAttributes redirectAttributes) {
+    public String cancelar(@RequestParam Integer idCita, RedirectAttributes redirectAttributes) {
         String titulo = "todoOk";
         String mensaje = "cita.cancelada";
         try {
-            citaService.cancelar(idCita, correo);
+            citaService.cancelar(idCita, getCorreoUsuario());
         } catch (IllegalArgumentException e) {
             titulo = "error";
             mensaje = e.getMessage();
@@ -117,6 +121,31 @@ public class ClienteController {
             mensaje = e.getMessage();
         }
         redirectAttributes.addFlashAttribute(titulo, messageSource.getMessage(mensaje, null, Locale.getDefault()));
-        return "redirect:/cliente/citas?correo=" + correo;
+        return "redirect:/cliente/citas";
+    }
+
+    @GetMapping("/perfil")
+    public String perfil(Model model) {
+        Usuario usuario = usuarioService.getUsuarioPorCorreo(getCorreoUsuario()).get();
+        usuario.setContrasena("");
+        model.addAttribute("usuario", usuario);
+        return "cliente/perfil";
+    }
+
+    @PostMapping("/perfil/guardar")
+    public String guardarPerfil(Usuario usuario, HttpSession session, RedirectAttributes redirectAttributes) {
+        try {
+            usuarioService.actualizarPerfil(getCorreoUsuario(), usuario);
+            session.setAttribute("nombreUsuario", usuario.getNombre() + " " + usuario.getApellidos());
+            redirectAttributes.addFlashAttribute("todoOk", messageSource.getMessage("mensaje.actualizado", null, Locale.getDefault()));
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", messageSource.getMessage(e.getMessage(), null, Locale.getDefault()));
+        }
+        return "redirect:/cliente/perfil";
+    }
+
+    private String getCorreoUsuario() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth.getName();
     }
 }

@@ -1,16 +1,17 @@
 package com.barberia.controller;
 
 import com.barberia.domain.Usuario;
-import com.barberia.service.UsuarioService;
-import jakarta.validation.Valid;
+import com.barberia.service.RegistroService;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -18,27 +19,38 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/registro")
 public class RegistroController {
 
-    private final UsuarioService usuarioService;
+    private final RegistroService registroService;
     private final MessageSource messageSource;
 
-    @PostMapping("/guardar")
-    public String guardar(@Valid Usuario usuario, BindingResult bindingResult,
-            RedirectAttributes redirectAttributes) {
-        if (bindingResult.hasErrors()) {
-            redirectAttributes.addFlashAttribute("error", messageSource.getMessage("registro.error03", null, Locale.getDefault()));
-            return "redirect:/registro/nuevo";
+    @PostMapping("/crearUsuario")
+    public String crearUsuario(Model model, Usuario usuario) {
+        model = registroService.crearUsuario(model, usuario);
+        return "registro/salida";
+    }
+
+    @GetMapping("/activacion/{correo}/{clave}")
+    public String activar(
+            Model model,
+            @PathVariable(value = "correo") String correo,
+            @PathVariable(value = "clave") String clave) {
+        model = registroService.activar(model, correo, clave);
+        if (model.containsAttribute("usuario")) {
+            return "registro/activa";
+        } else {
+            return "registro/salida";
         }
+    }
+
+    @PostMapping("/activar")
+    public String activar(Model model, Usuario usuario,
+            @RequestParam("clave") String clave,
+            RedirectAttributes redirectAttributes) {
         try {
-            usuarioService.registrarCliente(usuario);
-        } catch (IllegalStateException e) {
-            redirectAttributes.addFlashAttribute("error", messageSource.getMessage(e.getMessage(), null, Locale.getDefault()));
-            return "redirect:/registro/nuevo";
+            registroService.activar(usuario, clave);
         } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", messageSource.getMessage(e.getMessage(), null, Locale.getDefault()));
-            return "redirect:/registro/nuevo";
-        } catch (DataIntegrityViolationException e) {
-            redirectAttributes.addFlashAttribute("error", messageSource.getMessage("registro.error01", null, Locale.getDefault()));
-            return "redirect:/registro/nuevo";
+            model.addAttribute("titulo", messageSource.getMessage("registro.activar", null, Locale.getDefault()));
+            model.addAttribute("mensaje", messageSource.getMessage(e.getMessage(), null, Locale.getDefault()));
+            return "registro/salida";
         }
         redirectAttributes.addFlashAttribute("todoOk", messageSource.getMessage("registro.ok", null, Locale.getDefault()));
         return "redirect:/login";

@@ -31,12 +31,22 @@ public class CitaService {
 
     @Transactional(readOnly = true)
     public List<Cita> getCitasPorFecha(LocalDate fecha) {
-        return citaRepository.consultaPorFecha(fecha);
+        return citaRepository.findByFechaOrderByHoraInicioAsc(fecha);
     }
 
     @Transactional(readOnly = true)
     public List<Cita> getCitasCliente(Integer idUsuario) {
         return citaRepository.findByClienteIdUsuarioOrderByFechaDescHoraInicioDesc(idUsuario);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Cita> getProximasCitasCliente(Integer idUsuario) {
+        return citaRepository.findByClienteIdUsuarioAndFechaGreaterThanEqualOrderByFechaAscHoraInicioAsc(idUsuario, LocalDate.now());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Cita> getHistorialCliente(Integer idUsuario) {
+        return citaRepository.findByClienteIdUsuarioAndFechaLessThanOrderByFechaDescHoraInicioDesc(idUsuario, LocalDate.now());
     }
 
     @Transactional(readOnly = true)
@@ -46,7 +56,10 @@ public class CitaService {
 
     @Transactional(readOnly = true)
     public List<Cita> getProximasCitas() {
-        return citaRepository.consultaProximas(LocalDate.now());
+        List<String> estados = new ArrayList<>();
+        estados.add(EstadoCita.PENDIENTE);
+        estados.add(EstadoCita.CONFIRMADA);
+        return citaRepository.findByFechaGreaterThanEqualAndEstadoCitaNombreInOrderByFechaAscHoraInicioAsc(LocalDate.now(), estados);
     }
 
     @Transactional(readOnly = true)

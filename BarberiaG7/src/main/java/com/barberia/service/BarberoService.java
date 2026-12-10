@@ -33,7 +33,7 @@ public class BarberoService {
 
     @Transactional(readOnly = true)
     public List<Barbero> getBarberosPorServicio(Integer idServicio) {
-        return barberoRepository.consultaPorServicio(idServicio);
+        return barberoRepository.findByActivoTrueAndServiciosIdServicioOrderByNombreAsc(idServicio);
     }
 
     @Transactional
