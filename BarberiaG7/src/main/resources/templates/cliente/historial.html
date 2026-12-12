@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <div class="d-flex">
+            <aside th:replace="~{general/fragmentos :: sidebarCliente('historial')}"></aside>
+            <main class="flex-grow-1 p-4">
+                <p class="text-muted small mb-1">[[#{plantilla.panelCliente}]] / [[#{plantilla.historial}]]</p>
+                <h3 class="mb-3">[[#{cita.historial}]]</h3>
+
+                <div th:if="${cliente != null}" class="card shadow-sm">
+                    <div class="card-header"><h5 class="mb-0">[[${cliente.nombre + ' ' + cliente.apellidos}]]</h5></div>
+                    <div class="card-body">
+                        <table class="table table-striped table-hover align-middle" th:if="${!citas.empty}">
+                            <thead>
+                                <tr>
+                                    <th>[[#{cita.fecha}]]</th>
+                                    <th>[[#{cita.hora}]]</th>
+                                    <th>[[#{plantilla.servicios}]]</th>
+                                    <th>[[#{cita.barbero}]]</th>
+                                    <th>[[#{cita.estado}]]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="c : ${citas}">
+                                    <td>[[${c.fecha}]]</td>
+                                    <td>[[${c.horaInicio}]]</td>
+                                    <td>[[${c.servicio.nombre}]]</td>
+                                    <td>[[${c.barbero.nombre}]]</td>
+                                    <td><span th:replace="~{general/fragmentos :: estadoBadge(${c.estadoCita.nombre})}"></span></td>
+                                    <td class="text-end">
+                                        <a th:href="@{/cliente/cita/{id}(id=${c.idCita})}" class="btn btn-outline-dark btn-sm">
+                                            <i class="fa-solid fa-eye"></i> [[#{accion.verDetalle}]]</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-center p-2" th:if="${citas.empty}">[[#{cita.sinHistorial}]]</div>
+                    </div>
+                </div>
+                <footer th:replace="~{general/fragmentos :: footer}"></footer>
+            </main>
+        </div>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+    </body>
+</html>
