@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.thymeleaf.org">
+    <head th:replace="~{general/fragmentos :: head}"></head>
+    <body>
+        <div class="d-flex">
+            <aside th:replace="~{general/fragmentos :: sidebarCliente('perfil')}"></aside>
+            <main class="flex-grow-1 p-4">
+                <p class="text-muted small mb-1">[[#{plantilla.panelCliente}]] / [[#{plantilla.perfil}]]</p>
+                <div class="row">
+                    <div class="col-md-2"></div>
+                    <div class="col-md-8">
+                        <form method="POST" th:action="@{/cliente/perfil/guardar}"
+                              th:object="${usuario}" class="was-validated">
+                            <div class="row py-4 mb-4 bg-light">
+                                <div class="col-md-4 d-grid">
+                                    <a th:href="@{/cliente/servicios}" class="btn btn-primary">
+                                        <i class="fas fa-arrow-left"></i> [[#{accion.regresar}]]</a>
+                                </div>
+                                <div class="col-md-4 d-grid">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-check"></i> [[#{accion.guardar}]]</button>
+                                </div>
+                            </div>
+                            <div class="card">
+                                <div class="card-header"><h4>[[#{perfil.titulo}]]</h4></div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label for="correo">[[#{registro.correo}]]</label>
+                                        <input type="email" class="form-control" id="correo" th:value="*{correo}" disabled/>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-6 mb-3">
+                                            <label for="nombre">[[#{registro.nombre}]]</label>
+                                            <input type="text" class="form-control" name="nombre" th:field="*{nombre}" maxlength="50" required="true"/>
+                                        </div>
+                                        <div class="col-sm-6 mb-3">
+                                            <label for="apellidos">[[#{registro.apellidos}]]</label>
+                                            <input type="text" class="form-control" name="apellidos" th:field="*{apellidos}" maxlength="75" required="true"/>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="telefono">[[#{registro.telefono}]]</label>
+                                        <input type="tel" class="form-control" name="telefono" th:field="*{telefono}" maxlength="25"/>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="contrasena">[[#{perfil.contrasena}]]</label>
+                                        <input type="password" class="form-control" name="contrasena" th:field="*{contrasena}" minlength="6" maxlength="50"/>
+                                        <small class="text-muted">[[#{perfil.contrasena.ayuda}]]</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <footer th:replace="~{general/fragmentos :: footer}"></footer>
+            </main>
+        </div>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
+    </body>
+</html>
