@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const descripcion = document.getElementById('servicioDescripcion');
     const precio = document.getElementById('servicioPrecio');
     const duracion = document.getElementById('servicioDuracion');
+    const imagen = document.getElementById('servicioImagen');
     const activo = document.getElementById('servicioActivo');
     modal.addEventListener('show.bs.modal', function (event) {
         const button = event.relatedTarget;
@@ -29,6 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
             descripcion.value = button.getAttribute('data-descripcion') || '';
             precio.value = button.getAttribute('data-precio') || '';
             duracion.value = button.getAttribute('data-duracion') || '';
+            imagen.value = button.getAttribute('data-imagen') || '';
             activo.checked = button.getAttribute('data-activo') === 'true';
             header.classList.add('bg-warning');
         } else {
