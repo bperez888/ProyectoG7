@@ -3,28 +3,116 @@
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
     <head th:replace="~{general/fragmentos :: head}"></head>
-    <body class="bg-secondary-subtle">
-        <div th:replace="~{general/fragmentos :: idiomasPublico}"></div>
-        <main class="container min-vh-100 d-flex flex-column justify-content-center align-items-center">
-            <i class="fa-solid fa-scissors fa-3x mb-3"></i>
-            <h1 class="display-4 fw-bold mb-4">[[#{aplicacion.titulo}]]</h1>
-            <div class="d-flex gap-4" sec:authorize="!isAuthenticated()">
-                <a th:href="@{/login}" class="btn btn-light border border-dark btn-lg fw-semibold px-4">[[#{index.iniciarSesion}]]</a>
-                <a th:href="@{/registro/nuevo}" class="btn btn-light border border-dark btn-lg fw-semibold px-4">[[#{index.registrarse}]]</a>
-            </div>
-            <div class="text-center" sec:authorize="isAuthenticated()">
-                <p class="fs-5 mb-3">[[#{index.bienvenido}]] [[${session.nombreUsuario}]]</p>
-                <div class="d-flex gap-4 justify-content-center">
-                    <a sec:authorize="hasRole('ROLE_Cliente')" th:href="@{/cliente/servicios}" class="btn btn-warning btn-lg fw-semibold px-4">
-                        <i class="fa-solid fa-user"></i> [[#{plantilla.panelCliente}]]</a>
-                    <a sec:authorize="hasRole('ROLE_Administrador')" th:href="@{/admin/dashboard}" class="btn btn-dark btn-lg fw-semibold px-4">
-                        <i class="fa-solid fa-user-gear"></i> [[#{plantilla.panelAdmin}]]</a>
-                    <form method="post" th:action="@{/logout}">
-                        <button type="submit" class="btn btn-light border border-dark btn-lg fw-semibold px-4">
-                            <i class="fa-solid fa-right-from-bracket"></i> [[#{plantilla.salir}]]</button>
-                    </form>
+    <body>
+        <nav class="navbar navbar-expand-md navbar-dark bg-dark py-3">
+            <div class="container">
+                <a th:href="@{/}" class="navbar-brand fw-bold">
+                    <i class="fa-solid fa-scissors text-warning" aria-hidden="true"></i> [[#{aplicacion.titulo}]]</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuInicio"
+                        aria-controls="menuInicio" aria-expanded="false">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse justify-content-end" id="menuInicio">
+                    <ul class="navbar-nav align-items-md-center gap-2">
+                        <li class="nav-item"><a class="nav-link" href="#servicios">[[#{plantilla.servicios}]]</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa-solid fa-language" aria-hidden="true"></i> [[#{plantilla.idioma}]]</a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" th:href="@{/(lang=es)}">Español</a></li>
+                                <li><a class="dropdown-item" th:href="@{/(lang=en)}">English</a></li>
+                                <li><a class="dropdown-item" th:href="@{/(lang=fr)}">Français</a></li>
+                                <li><a class="dropdown-item" th:href="@{/(lang=pt)}">Português</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item" sec:authorize="!isAuthenticated()">
+                            <a th:href="@{/login}" class="btn btn-outline-light fw-semibold">[[#{index.iniciarSesion}]]</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="!isAuthenticated()">
+                            <a th:href="@{/registro/nuevo}" class="btn btn-warning fw-semibold">[[#{index.registrarse}]]</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasRole('ROLE_Cliente')">
+                            <a th:href="@{/cliente/servicios}" class="btn btn-warning fw-semibold">
+                                <i class="fa-solid fa-user" aria-hidden="true"></i> [[#{plantilla.panelCliente}]]</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="hasRole('ROLE_Administrador')">
+                            <a th:href="@{/admin/dashboard}" class="btn btn-warning fw-semibold">
+                                <i class="fa-solid fa-user-gear" aria-hidden="true"></i> [[#{plantilla.panelAdmin}]]</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="isAuthenticated()">
+                            <form method="post" th:action="@{/logout}">
+                                <button type="submit" class="btn btn-outline-light fw-semibold">
+                                    <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> [[#{plantilla.salir}]]</button>
+                            </form>
+                        </li>
+                    </ul>
                 </div>
             </div>
-        </main>
+        </nav>
+
+        <header class="hero text-white text-center py-5">
+            <div class="container py-5">
+                <i class="fa-solid fa-scissors fa-3x text-warning mb-4" aria-hidden="true"></i>
+                <h1 class="display-3 fw-bold mb-3">[[#{aplicacion.titulo}]]</h1>
+                <p class="fs-4 text-white-50 mb-4">[[#{index.lema}]]</p>
+                <p class="fs-5 mb-4" sec:authorize="isAuthenticated()">[[#{index.bienvenido}]] [[${session.nombreUsuario}]]</p>
+                <a href="#servicios" class="btn btn-warning btn-lg fw-semibold px-5">
+                    <i class="fa-solid fa-arrow-down" aria-hidden="true"></i> [[#{index.verServicios}]]</a>
+            </div>
+        </header>
+
+        <section id="servicios" class="container py-5">
+            <h2 class="text-center fw-bold mb-2">[[#{index.nuestrosServicios}]]</h2>
+            <p class="text-center text-muted mb-5">[[#{index.textoServicios}]]</p>
+            <div th:if="${servicios != null and !servicios.empty}">
+                <section th:replace="~{general/fragmentos :: tarjetasServicio}"></section>
+            </div>
+            <div class="alert alert-secondary text-center" th:if="${servicios == null or servicios.empty}">[[#{lista.vacia}]]</div>
+        </section>
+
+        <section class="bg-light py-5">
+            <div class="container">
+                <h2 class="text-center fw-bold mb-5">[[#{index.comoReservar}]]</h2>
+                <div class="row text-center g-4">
+                    <div class="col-md-4">
+                        <i class="fa-solid fa-user-plus fa-3x text-warning mb-3" aria-hidden="true"></i>
+                        <h5 class="fw-bold">1. [[#{index.paso1}]]</h5>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fa-solid fa-list-check fa-3x text-warning mb-3" aria-hidden="true"></i>
+                        <h5 class="fw-bold">2. [[#{index.paso2}]]</h5>
+                    </div>
+                    <div class="col-md-4">
+                        <i class="fa-solid fa-calendar-check fa-3x text-warning mb-3" aria-hidden="true"></i>
+                        <h5 class="fw-bold">3. [[#{index.paso3}]]</h5>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="modal fade" id="reservarModal" tabindex="-1" aria-labelledby="reservarModalTitulo" aria-hidden="true"
+             sec:authorize="!isAuthenticated()">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-dark text-white">
+                        <h5 class="modal-title" id="reservarModalTitulo">
+                            <i class="fa-solid fa-lock text-warning" aria-hidden="true"></i> [[#{index.modalTitulo}]]</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0">[[#{index.modalTexto}]]</p>
+                    </div>
+                    <div class="modal-footer">
+                        <a th:href="@{/registro/nuevo}" class="btn btn-warning fw-semibold">
+                            <i class="fa-solid fa-user-plus" aria-hidden="true"></i> [[#{index.registrarse}]]</a>
+                        <a th:href="@{/login}" class="btn btn-dark fw-semibold">
+                            <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> [[#{index.iniciarSesion}]]</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer th:replace="~{general/fragmentos :: footer}"></footer>
+        <section th:replace="~{general/fragmentos :: mostrarToast}"></section>
     </body>
 </html>

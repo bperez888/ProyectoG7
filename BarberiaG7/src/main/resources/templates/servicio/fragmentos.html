@@ -59,6 +59,11 @@
                                 </div>
                             </div>
 
+                            <div class="mb-3">
+                                <label for="servicioImagen" class="form-label" th:text="#{servicio.imagen}"></label>
+                                <input type="text" id="servicioImagen" name="rutaImagen" class="form-control" maxlength="1024"/>
+                            </div>
+
                             <div class="form-check">
                                 <input type="checkbox" id="servicioActivo" name="activo" class="form-check-input"/>
                                 <input type="hidden" name="_activo" value="on"/>
@@ -92,6 +97,7 @@
                                 <thead>
                                     <tr>
                                         <th>#</th>
+                                        <th><span class="visually-hidden" th:text="#{servicio.imagen}"></span></th>
                                         <th th:text="#{servicio.nombre}"></th>
                                         <th th:text="#{servicio.descripcion}"></th>
                                         <th class="text-end" th:text="#{servicio.precio}"></th>
@@ -103,6 +109,11 @@
                                 <tbody>
                                     <tr th:each="s : ${servicios}">
                                         <td th:text="${s.idServicio}"></td>
+                                        <td>
+                                            <img th:if="${s.rutaImagen != null and s.rutaImagen != ''}" th:src="@{${s.rutaImagen}}"
+                                                 th:alt="${s.nombre}" class="rounded imagen-servicio-sm"/>
+                                            <i th:if="${s.rutaImagen == null or s.rutaImagen == ''}" class="fa-solid fa-scissors fa-2x text-secondary" aria-hidden="true"></i>
+                                        </td>
                                         <td th:text="${s.nombre}"></td>
                                         <td class="small text-muted" th:text="${s.descripcion}"></td>
                                         <td class="text-end" th:text="${#numbers.formatCurrency(s.precio)}"></td>
@@ -129,6 +140,7 @@
                                                     th:data-descripcion="${s.descripcion}"
                                                     th:data-precio="${s.precio}"
                                                     th:data-duracion="${s.duracionMinutos}"
+                                                    th:data-imagen="${s.rutaImagen != null ? s.rutaImagen : ''}"
                                                     th:data-activo="${s.activo}">
                                                 <i class="fas fa-pencil-alt" aria-hidden="true"></i>
                                                 <span th:text="#{accion.actualizar}"></span>

@@ -13,6 +13,7 @@ Profesor: Andrés Aiello Rodríguez. Grupo **G7**.
 ## Descripción
 
 Aplicación web que centraliza la información de servicios, barberos, horarios y citas de una barbería pequeña o mediana.
+La página de inicio muestra los servicios disponibles; para reservar, el visitante debe registrarse e iniciar sesión.
 Los clientes se registran, activan su cuenta con el enlace que reciben por correo, inician sesión, consultan los servicios, eligen un barbero y un horario disponible y reservan su cita.
 El administrador gestiona servicios, barberos, horarios, clientes y el estado de las citas.
 
@@ -74,6 +75,8 @@ BarberiaG7/src/main/resources
 ## Base de datos
 
 9 tablas: `rol`, `usuario`, `ruta`, `servicio`, `barbero`, `barbero_servicio`, `horario`, `estado_cita` y `cita`.
+
+Datos de ejemplo: tres servicios (corte, lavado y teñido de cabello) ofrecidos por el barbero Carlos Rodriguez, de lunes a viernes de 10:00 a 17:00.
 La tabla `cita` registra las transacciones del sistema (reservaciones y sus cambios de estado).
 La tabla `ruta` define qué rol puede entrar a cada ruta; `SecurityConfig` la lee al iniciar.
 
@@ -108,7 +111,7 @@ Las 20 historias de usuario están implementadas.
 
 | Ruta | Pantalla | Acceso |
 |------|----------|--------|
-| `/` | Inicio | Público |
+| `/` | Página de inicio con los servicios disponibles | Público |
 | `/login` | Inicio de sesión | Público |
 | `/registro/nuevo` | Registro de cliente | Público |
 | `/registro/activacion/{correo}/{clave}` | Activación de la cuenta desde el correo | Público |

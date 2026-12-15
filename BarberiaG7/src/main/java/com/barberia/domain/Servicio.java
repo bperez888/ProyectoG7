@@ -38,6 +38,9 @@ public class Servicio implements Serializable {
     @Min(value = 1, message = "La duración debe ser de al menos 1 minuto.")
     private Integer duracionMinutos;
 
+    @Column(name = "ruta_imagen", length = 1024)
+    private String rutaImagen;
+
     @Column(nullable = false)
     private boolean activo = true;
 }
