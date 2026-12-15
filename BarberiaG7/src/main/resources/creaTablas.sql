@@ -40,6 +40,7 @@ create table servicio (
   descripcion text,
   precio decimal(12,2) NOT NULL CHECK (precio >= 0),
   duracion_minutos int unsigned NOT NULL CHECK (duracion_minutos > 0),
+  ruta_imagen VARCHAR(1024),
   activo boolean NOT NULL DEFAULT TRUE,
   PRIMARY KEY (id_servicio),
   unique (nombre))
@@ -119,13 +120,15 @@ INSERT INTO usuario (nombre, apellidos, correo, telefono, contrasena, id_rol, ac
 ('Administrador', 'Barbería', 'administracion@barberia.com', NULL, '$2a$10$7umrEBRB2fNbE5Nn1F5rbuBXt3cLso1p/GzH/MjHzQP921xYrFChC', 2, true),
 ('Juan', 'Pérez', 'juanperez6572@gmail.com', '6688-2211', '$2a$10$Lty0nOS36PcYm7GMGdI8Oex2KU.cdW8its8z/yMqsCGTUMjLFyKmK', 1, true);
 
-INSERT INTO servicio (nombre, descripcion, precio, duracion_minutos, activo) VALUES
-('Corte de cabello', 'Corte de cabello según el estilo solicitado por el cliente.', 5000, 30, true);
+INSERT INTO servicio (nombre, descripcion, precio, duracion_minutos, ruta_imagen, activo) VALUES
+('Corte de cabello', 'Corte de cabello según el estilo solicitado por el cliente.', 5000, 30, NULL, true),
+('Lavado de cabello', 'Lavado con champú y acondicionador, con masaje en el cuero cabelludo.', 3000, 20, NULL, true),
+('Teñido de cabello', 'Aplicación de tinte en el color que el cliente elija.', 15000, 60, NULL, true);
 
 INSERT INTO barbero (nombre, telefono, foto, activo) VALUES
 ('Carlos Rodriguez', '6611-3344', NULL, true);
 
-INSERT INTO barbero_servicio (id_barbero, id_servicio) VALUES (1, 1);
+INSERT INTO barbero_servicio (id_barbero, id_servicio) VALUES (1, 1), (1, 2), (1, 3);
 
 INSERT INTO horario (id_barbero, dia_semana, hora_inicio, hora_fin) VALUES
 (1, 1, '10:00', '17:00'),

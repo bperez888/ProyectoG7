@@ -124,6 +124,38 @@
         </ul>
     </div>
 
+    <section th:fragment="tarjetasServicio" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <div th:each="s : ${servicios}" class="col">
+            <div class="card h-100 shadow tarjeta-servicio">
+                <img th:if="${s.rutaImagen != null and s.rutaImagen != ''}" th:src="@{${s.rutaImagen}}"
+                     class="card-img-top imagen-servicio" th:alt="${s.nombre}"/>
+                <div th:if="${s.rutaImagen == null or s.rutaImagen == ''}"
+                     class="d-flex justify-content-center align-items-center hero imagen-servicio">
+                    <span class="d-flex justify-content-center align-items-center rounded-circle border border-warning border-3 icono-servicio">
+                        <i class="fa-solid fa-scissors fa-5x text-light" aria-hidden="true"></i>
+                    </span>
+                </div>
+                <div class="card-body text-center">
+                    <h4 class="card-title fw-bold" th:text="${s.nombre}">Servicio</h4>
+                    <p class="card-text text-muted" th:text="${s.descripcion}">Descripción</p>
+                    <p class="fs-3 fw-bold mb-2" th:text="${#numbers.formatCurrency(s.precio)}">0</p>
+                    <span class="badge text-bg-dark fs-6">
+                        <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                        [[${s.duracionMinutos}]] [[#{servicio.minutos}]]
+                    </span>
+                </div>
+                <div class="card-footer bg-white border-0 text-center pb-4">
+                    <a sec:authorize="hasRole('ROLE_Cliente')" th:href="@{/cliente/servicio/{id}(id=${s.idServicio})}"
+                       class="btn btn-warning btn-lg fw-semibold px-5">
+                        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> [[#{index.reservar}]]</a>
+                    <button sec:authorize="!isAuthenticated()" type="button" class="btn btn-warning btn-lg fw-semibold px-5"
+                            data-bs-toggle="modal" data-bs-target="#reservarModal">
+                        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> [[#{index.reservar}]]</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <footer th:fragment="footer" class="p-2 mt-5 bg-dark text-white">
         <p class="small text-center mb-0"><span th:text="#{plantilla.derechos}"></span> &copy;</p>
     </footer>
