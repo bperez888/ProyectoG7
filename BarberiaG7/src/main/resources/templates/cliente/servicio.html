@@ -12,6 +12,8 @@
                     <div class="col-lg-4">
                         <div class="card shadow-sm">
                             <div class="card-header bg-dark text-white"><h5 class="mb-0">[[#{servicio.informacion}]]</h5></div>
+                            <img th:if="${servicio.rutaImagen != null and servicio.rutaImagen != ''}" th:src="@{${servicio.rutaImagen}}"
+                                 class="imagen-servicio w-100" th:alt="${servicio.nombre}"/>
                             <div class="card-body">
                                 <h4 th:text="${servicio.nombre}">Servicio</h4>
                                 <p class="text-muted" th:text="${servicio.descripcion}">Descripción</p>
